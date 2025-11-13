@@ -5,83 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Staigā ar cāļiem — Ķekavas takas</title>
 
-  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background-color: #f5f6fa;
-    }
-    header {
-      background-color: #fff;
-      padding: 15px 25px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    }
-    .logo {
-      width: 50px; height: 50px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #FFB56B, #FF6B35);
-      display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: bold; font-size: 18px;
-    }
-    .wrap {
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 20px;
-      padding: 20px;
-    }
-    .panel {
-      background: white;
-      padding: 15px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-    }
-    .modes button {
-      padding: 10px;
-      margin-right: 5px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
-      cursor: pointer;
-      background: #fff;
-    }
-    .modes button.active {
-      background: #FF6B35;
-      color: #fff;
-      border-color: #FF6B35;
-    }
-    #map {
-      height: 80vh;
-      border-radius: 12px;
-    }
-    .route-item {
-      padding: 8px;
-      border: 1px solid #eee;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-    .route-item:hover {
-      background-color: #fdf2ec;
-    }
-    .route-item.active {
-      background-color: #ffe3d3;
-      border-color: #FF6B35;
-    }
-  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+
+  
 </head>
-<body>
 
+<body>
   <header>
     <div class="logo">ČĀ</div>
     <div>
       <h2 style="margin:0;">Staigā ar cāļiem</h2>
       <p style="margin:0;color:#555;">Izvēlies, kā izbaudīt Ķekavas pastaigu takas — un redzi maršrutu interaktīvā kartē.</p>
     </div>
+
+  <link href="style.css" rel="stylesheet" type="text/css" />
+
   </header>
 
   <div class="wrap">
@@ -105,9 +47,6 @@
     <div id="map" class="panel"></div>
   </div>
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
   <script>
   // === MARŠRUTU DATI ===
   const ROUTES = [
@@ -118,11 +57,7 @@
       color: "#FF6B35",
       coords: [
         [56.82876, 24.23881],
-        [56.82820, 24.24050],
-        [56.82710, 24.24100],
-        [56.82650, 24.23980],
-        [56.82720, 24.23790],
-        [56.82876, 24.23881]
+        [56.82650, 24.23980]
       ]
     },
     {
@@ -132,12 +67,7 @@
       color: "#4C9F70",
       coords: [
         [56.8450, 24.2200],
-        [56.8425, 24.2350],
-        [56.8380, 24.2450],
-        [56.8350, 24.2380],
-        [56.8340, 24.2250],
-        [56.8400, 24.2150],
-        [56.8450, 24.2200]
+        [56.8380, 24.2450]
       ]
     },
     {
@@ -147,20 +77,21 @@
       color: "#3B82F6",
       coords: [
         [56.7478, 24.3975],
-        [56.7500, 24.3920],
-        [56.7520, 24.3890],
-        [56.7510, 24.3820],
-        [56.7485, 24.3850]
+        [56.7510, 24.3820]
       ]
     }
   ];
 
   const SPEEDS = { walk: 5, bike: 15, run: 10 };
+  const PROFILES = { walk: "foot-walking", bike: "cycling-regular", run: "foot-running" };
+
   let activeMode = "walk";
   let activeRouteId = null;
-  let map, routeLayer;
+  let map, routeLayer, control;
 
-  // === MAPES SĀKUMS ===
+  // Ievieto savu OpenRouteService API atslēgu šeit:
+  const API_KEY = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjM4OWViNTMxODlhYzQ4Y2Y5N2Q1OTc1ZWM5NmNlZmU1IiwiaCI6Im11cm11cjY0In0=";
+
   window.onload = function() {
     map = L.map("map").setView([56.82876, 24.23881], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -202,43 +133,35 @@
     drawRoute();
   }
 
-  function drawRoute() {
+  async function drawRoute() {
     const route = ROUTES.find(r => r.id === activeRouteId);
     if (!route) return;
 
     routeLayer.clearLayers();
-    const poly = L.polyline(route.coords, {color: route.color, weight: 6}).addTo(routeLayer);
-    map.fitBounds(poly.getBounds(), {padding: [40,40]});
+    if (control) map.removeControl(control);
 
-    const dist = distance(route.coords).toFixed(2);
+    const [start, end] = route.coords;
+    const profile = PROFILES[activeMode];
+
+    // ORS API pieprasījums
+    const url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const coords = data.features[0].geometry.coordinates.map(c => [c[1], c[0]]);
+    const dist = data.features[0].properties.summary.distance / 1000;
+
+    const poly = L.polyline(coords, { color: route.color, weight: 6 }).addTo(routeLayer);
+    map.fitBounds(poly.getBounds(), { padding: [40, 40] });
+
     const mins = Math.round((dist / SPEEDS[activeMode]) * 60);
 
-    document.getElementById("distance").textContent = dist + " km";
+    document.getElementById("distance").textContent = dist.toFixed(2) + " km";
     document.getElementById("time").textContent = mins + " min";
     document.getElementById("styleDesc").textContent =
       activeMode === "walk" ? "Lēni un mierīgi." :
       activeMode === "bike" ? "Ātri un brīvā gaisā." : "Skrienot sportiskā ritmā.";
   }
-
-  function distance(coords) {
-    let d = 0;
-    for (let i=1; i<coords.length; i++) {
-      d += haversine(coords[i-1], coords[i]);
-    }
-    return d;
-  }
-
-  function haversine(a, b) {
-    const R = 6371;
-    const toRad = x => x*Math.PI/180;
-    const dLat = toRad(b[0]-a[0]);
-    const dLon = toRad(b[1]-a[1]);
-    const lat1 = toRad(a[0]);
-    const lat2 = toRad(b[0]);
-    const h = Math.sin(dLat/2)**2 + Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
-    return 2 * R * Math.asin(Math.sqrt(h));
-  }
   </script>
-
 </body>
 </html>

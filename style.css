@@ -1,0 +1,63 @@
+ body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f5f6fa;
+    }
+    header {
+      background-color: #fff;
+      padding: 15px 25px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .logo {
+      width: 50px; height: 50px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFB56B, #FF6B35);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: bold; font-size: 18px;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    .panel {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .modes button {
+      padding: 10px;
+      margin-right: 5px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      background: #fff;
+    }
+    .modes button.active {
+      background: #FF6B35;
+      color: #fff;
+      border-color: #FF6B35;
+    }
+    #map {
+      height: 80vh;
+      border-radius: 12px;
+    }
+    .route-item {
+      padding: 8px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .route-item:hover {
+      background-color: #fdf2ec;
+    }
+    .route-item.active {
+      background-color: #ffe3d3;
+      border-color: #FF6B35;
+    }
