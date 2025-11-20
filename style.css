@@ -16,6 +16,12 @@
   --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
+#profilePic {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+}
+
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
