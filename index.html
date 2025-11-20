@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staigā ar cāļiem — Ķekavas takas</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+
+  <link href="style.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+  <header>
+    <div class="header-left">
+      <div class="logo">SAC</div>
+      <div class="header-info">
+        <h2>Staigā ar cāļiem</h2>
+        <p>Izvēlies, kā izbaudīt Ķekavas pastaigu takas — un redzi maršrutu interaktīvā kartē.</p>
+      </div>
+    </div>
+    
+    <div class="header-right" id="headerRight">
+      <button class="btn btn-primary" onclick="window.location.href='login.html'">Ielogoties</button>
+      <button class="btn btn-secondary" onclick="window.location.href='register.html'">Reģistrēties</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="panel sidebar">
+      <h3>🚶 1) Izvēlies veidu</h3>
+      <div class="modes">
+        <button data-mode="walk" class="active">
+          <span class="mode-icon">🚶</span> Kājām
+        </button>
+        <button data-mode="bike">
+          <span class="mode-icon">🚴</span> Ritenis
+        </button>
+        <button data-mode="skate">
+          <span class="mode-icon">⛸️</span> Skrituļslidas
+        </button>
+        <button data-mode="run">
+          <span class="mode-icon">🏃</span> Skriešana
+        </button>
+        <button data-mode="wheelchair">
+          <span class="mode-icon">♿</span> Ratiņkrēsls
+        </button>
+      </div>
+
+      <h3>🗺️ 2) Izvēlies maršrutu</h3>
+      <div id="routesList">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="stats-section">
+        <h3>📊 Statistika</h3>
+        <div class="stat-info">
+          <span>Garums:</span>
+          <b id="distance">—</b>
+        </div>
+        <div class="stat-info">
+          <span>Laiks:</span>
+          <b id="time">—</b>
+        </div>
+        <div class="stat-info">
+          <span>Grūtība:</span>
+          <b id="difficulty">—</b>
+        </div>
+        <div class="stat-info" style="border: none; display: block; margin-top: 10px;">
+          <span id="styleDesc" style="font-size: 14px; opacity: 0.9;">Izvēlies maršrutu, lai redzētu informāciju</span>
+        </div>
+        
+        <button class="complete-btn" id="completeBtn" onclick="markAsCompleted()" disabled>
+          ✅ Atzīmēt kā pabeigtu
+        </button>
+      </div>
+
+      <div id="userStatsPanel" style="display: none; margin-top: 20px;">
+        <div class="stats-section">
+          <h3>🏆 Tavs progress</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value" id="totalDistance">0</span>
+              <span class="stat-label">km kopā</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="totalRoutes">0</span>
+              <span class="stat-label">maršruti</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="map" class="panel"></div>
+  </div>
+
+  <script>
+    const API_KEY = "5b3ce3597851100001cf62481c0690d3";
+    const API_BASE = 'http://localhost:5000/api';
+
+    const SPEEDS = { 
+      walk: 5, 
+      bike: 15, 
+      skate: 12,
+      run: 10,
+      wheelchair: 4
+    };
+    
+    const PROFILES = { 
+      walk: "foot-walking", 
+      bike: "cycling-regular",
+      skate: "cycling-regular",
+      run: "foot-running",
+      wheelchair: "wheelchair"
+    };
+
+    const MODE_DESCRIPTIONS = {
+      walk: "Mierīga pastaigu taka svaigā gaisā.",
+      bike: "Ātri un brīvi ar velosipēdu.",
+      skate: "Ātrs brauciens ar skrituļslidām.",
+      run: "Sportiska skriešana brīvā dabā.",
+      wheelchair: "Pieejams maršruts ratiņkrēsliem."
+    };
+
+    let activeMode = "walk";
+    let activeRouteId = null;
+    let activeRoute = null;
+    let map, routeLayer, currentUser = null;
+    let allRoutes = {};
+
+    window.onload = async function() {
+      // Pārbauda sesiju
+      await checkSession();
+      
+      // Inicializē karti
+      map = L.map("map").setView([56.82876, 24.23881], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors"
+      }).addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+
+      // Ielādē visus maršrutus
+      await loadAllRoutes();
+      
+      // Iestata event listeners
+      setupModeButtons();
+      
+      // Parāda noklusētos maršrutus
+      displayRoutes(activeMode);
+    };
+
+    async function checkSession() {
+      try {
+        const response = await fetch(`${API_BASE}/check-session`, {
+          credentials: 'include'
+        });
+        const data = await response.json();
+        
+        if (data.logged_in) {
+          currentUser = data.user;
+          updateHeaderForLoggedInUser();
+          await loadUserStats();
+        }
+      } catch (error) {
+        console.error('Kļūda pārbaudot sesiju:', error);
+      }
+    }
+
+    function updateHeaderForLoggedInUser() {
+      const headerRight = document.getElementById('headerRight');
+      headerRight.innerHTML = `
+        <div class="user-info">
+          <div class="user-avatar">${currentUser.username[0].toUpperCase()}</div>
+          <span class="user-name">${currentUser.username}</span>
+        </div>
+        <button class="btn btn-danger" onclick="logout()">Iziet</button>
+      `;
+      
+      document.getElementById('userStatsPanel').style.display = 'block';
+    }
+
+    async function logout() {
+      try {
+        await fetch(`${API_BASE}/logout`, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        window.location.reload();
+      } catch (error) {
+        console.error('Kļūda izejot:', error);
+      }
+    }
+
+    async function loadUserStats() {
+      try {
+        const response = await fetch(`${API_BASE}/user/stats`, {
+          credentials: 'include'
+        });
+        const data = await response.json();
+        
+        document.getElementById('totalDistance').textContent = data.stats.total_distance.toFixed(1);
+        document.getElementById('totalRoutes').textContent = data.stats.total_routes;
+      } catch (error) {
+        console.error('Kļūda ielādējot statistiku:', error);
+      }
+    }
+
+    async function loadAllRoutes() {
+      const modes = ['walk', 'bike', 'skate', 'run', 'wheelchair'];
+      
+      for (const mode of modes) {
+        try {
+          const response = await fetch(`${API_BASE}/routes?mode=${mode}`);
+          const routes = await response.json();
+          allRoutes[mode] = routes;
+        } catch (error) {
+          console.error(`Kļūda ielādējot ${mode} maršrutus:`, error);
+          allRoutes[mode] = [];
+        }
+      }
+    }
+
+    function displayRoutes(mode) {
+      const list = document.getElementById("routesList");
+      const routes = allRoutes[mode] || [];
+      
+      if (routes.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #7f8c8d;">Nav maršrutu šim veidam.</p>';
+        return;
+      }
+      
+      list.innerHTML = "";
+      routes.forEach(route => {
+        const div = document.createElement("div");
+        div.className = "route-item";
+        div.innerHTML = `
+          <b>${route.name}</b>
+          <small>${route.description}</small>
+          <div>
+            <span class="route-difficulty difficulty-${route.difficulty}">
+              ${route.difficulty}
+            </span>
+            <span style="margin-left: 10px; font-size: 12px; color: #7f8c8d;">
+              📏 ${route.distance_km} km
+            </span>
+          </div>
+        `;
+        div.onclick = () => selectRoute(route);
+        list.appendChild(div);
+      });
+    }
+
+    function setupModeButtons() {
+      document.querySelectorAll(".modes button").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll(".modes button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeMode = btn.dataset.mode;
+          displayRoutes(activeMode);
+          
+          // Notīra izvēlēto maršrutu
+          activeRouteId = null;
+          activeRoute = null;
+          routeLayer.clearLayers();
+          document.getElementById('completeBtn').disabled = true;
+          
+          // Atjauno statistiku
+          document.getElementById("distance").textContent = "—";
+          document.getElementById("time").textContent = "—";
+          document.getElementById("difficulty").textContent = "—";
+          document.getElementById("styleDesc").textContent = "Izvēlies maršrutu, lai redzētu informāciju";
+        };
+      });
+    }
+
+    async function selectRoute(route) {
+      activeRouteId = route.id;
+      activeRoute = route;
+      
+      // Atjauno UI
+      document.querySelectorAll(".route-item").forEach(el => el.classList.remove("active"));
+      event.currentTarget.classList.add("active");
+      
+      // Iespējo pabeigšanas pogu, ja lietotājs ir ielogojies
+      if (currentUser) {
+        document.getElementById('completeBtn').disabled = false;
+      }
+      
+      await drawRoute(route);
+    }
+
+    async function drawRoute(route) {
+      routeLayer.clearLayers();
+
+      const start = [route.start_lat, route.start_lon];
+      const end = [route.end_lat, route.end_lon];
+      
+      // Pārbauda vai ir aplis (sākums un beigas ir tuvu)
+      const isLoop = Math.abs(start[0] - end[0]) < 0.001 && Math.abs(start[1] - end[1]) < 0.001;
+
+      try {
+        const profile = PROFILES[activeMode] === "wheelchair" ? "wheelchair" : PROFILES[activeMode];
+        const url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}`;
+        
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.features && data.features.length > 0) {
+          const coords = data.features[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          const dist = data.features[0].properties.summary.distance / 1000;
+
+          const poly = L.polyline(coords, { 
+            color: route.color, 
+            weight: 6,
+            opacity: 0.8
+          }).addTo(routeLayer);
+          
+          // Pievieno marķierus
+          L.marker(start).addTo(routeLayer)
+            .bindPopup(`<b>Sākums:</b> ${route.name}`);
+          
+          if (!isLoop) {
+            L.marker(end).addTo(routeLayer)
+              .bindPopup(`<b>Beigas:</b> ${route.name}`);
+          }
+
+          map.fitBounds(poly.getBounds(), { padding: [50, 50] });
+
+          // Atjauno statistiku
+          const mins = Math.round((dist / SPEEDS[activeMode]) * 60);
+          document.getElementById("distance").textContent = dist.toFixed(2) + " km";
+          document.getElementById("time").textContent = mins + " min";
+          document.getElementById("difficulty").innerHTML = `
+            <span class="route-difficulty difficulty-${route.difficulty}">
+              ${route.difficulty}
+            </span>
+          `;
+          document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
+        }
+      } catch (error) {
+        console.error('Kļūda zīmējot maršrutu:', error);
+        
+        // Vienkārša līnija kļūdas gadījumā
+        const simpleLine = L.polyline([start, end], {
+          color: route.color,
+          weight: 6,
+          opacity: 0.8,
+          dashArray: '10, 10'
+        }).addTo(routeLayer);
+        
+        L.marker(start).addTo(routeLayer)
+          .bindPopup(`<b>Sākums:</b> ${route.name}`);
+        
+        if (!isLoop) {
+          L.marker(end).addTo(routeLayer)
+            .bindPopup(`<b>Beigas:</b> ${route.name}`);
+        }
+        
+        map.fitBounds(simpleLine.getBounds(), { padding: [50, 50] });
+        
+        // Atjauno statistiku ar maršruta datiem
+        const mins = Math.round((route.distance_km / SPEEDS[activeMode]) * 60);
+        document.getElementById("distance").textContent = route.distance_km.toFixed(2) + " km";
+        document.getElementById("time").textContent = mins + " min";
+        document.getElementById("difficulty").innerHTML = `
+          <span class="route-difficulty difficulty-${route.difficulty}">
+            ${route.difficulty}
+          </span>
+        `;
+        document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
+      }
+    }
+
+    async function markAsCompleted() {
+      if (!currentUser) {
+        alert('Lūdzu, ielogojies, lai saglabātu savu progresu!');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (!activeRouteId) {
+        alert('Lūdzu, izvēlies maršrutu!');
+        return;
+      }
+
+      const notes = prompt('Pievienot piezīmes par šo maršrutu? (neobligāti)');
+
+      try {
+        const response = await fetch(`${API_BASE}/routes/${activeRouteId}/complete`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ notes: notes || '' })
+        });
+
+        if (response.ok) {
+          alert('🎉 Apsveicu! Maršruts atzīmēts kā pabeigts!');
+          await loadUserStats();
+          document.getElementById('completeBtn').disabled = true;
+        } else {
+          const error = await response.json();
+          alert('Kļūda: ' + error.error);
+        }
+      } catch (error) {
+        console.error('Kļūda saglabājot maršrutu:', error);
+        alert('Radās kļūda. Lūdzu, mēģini vēlreiz.');
+      }
+    }
+  </script>
+</body>
+</html>

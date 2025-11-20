@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reģistrēties — Staigā ar cāļiem</title>
+  <link href="style.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">SAC</div>
+        <h1>Reģistrēties</h1>
+        <p>Sāc savu piedzīvojumu Ķekavas takās!</p>
+      </div>
+
+      <div id="errorMessage" class="error-message" style="display: none;"></div>
+      <div id="successMessage" class="success-message" style="display: none;"></div>
+
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="username">Lietotājvārds</label>
+          <input 
+            type="text" 
+            id="username" 
+            name="username" 
+            required 
+            minlength="3"
+            placeholder="Izvēlies lietotājvārdu"
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">E-pasts</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            required 
+            placeholder="tavs@epasts.lv"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Parole</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            required 
+            minlength="6"
+            placeholder="Vismaz 6 simboli"
+            autocomplete="new-password"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Apstiprinājuma parole</label>
+          <input 
+            type="password" 
+            id="confirmPassword" 
+            name="confirmPassword" 
+            required 
+            minlength="6"
+            placeholder="Atkārto paroli"
+            autocomplete="new-password"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+          Reģistrēties
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Jau ir konts? <a href="login.html">Ielogojies šeit</a></p>
+        <p><a href="index.html">← Atpakaļ uz karti</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5000/api';
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const errorDiv = document.getElementById('errorMessage');
+      const successDiv = document.getElementById('successMessage');
+      const submitBtn = document.getElementById('submitBtn');
+
+      // Slēpj ziņojumus
+      errorDiv.style.display = 'none';
+      successDiv.style.display = 'none';
+
+      // Validācija
+      if (password !== confirmPassword) {
+        errorDiv.textContent = 'Paroles nesakrīt!';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      if (password.length < 6) {
+        errorDiv.textContent = 'Parolei jābūt vismaz 6 simboliem!';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      // Atspējo pogu
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Reģistrējas...';
+
+      try {
+        const response = await fetch(`${API_BASE}/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Veiksmīga reģistrācija
+          successDiv.textContent = '✅ Reģistrācija veiksmīga! Pārsūta uz galveno lapu...';
+          successDiv.style.display = 'block';
+          
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1500);
+        } else {
+          // Kļūda
+          errorDiv.textContent = data.error || 'Reģistrācija neizdevās. Lūdzu, mēģini vēlreiz.';
+          errorDiv.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Reģistrēties';
+        }
+      } catch (error) {
+        console.error('Kļūda:', error);
+        errorDiv.textContent = 'Radās tehniska kļūda. Lūdzu, mēģini vēlreiz.';
+        errorDiv.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Reģistrēties';
+      }
+    }
+  </script>
+</body>
+</html>
