@@ -17,7 +17,7 @@
 <body>
   <header>
     <div class="header-left">
-      <div class="logo"><img src="Firefly_Gemini Flash_Baby chicken with human legs 312440 (1).png" id="profilePic"></div>
+      <div class="logo"><img src="Calis.png" id="profilePic"></div>
       <div class="header-info">
         <h2>Staigā ar cāļiem</h2>
         <p>Izvēlies, kā izbaudīt Ķekavas pastaigu takas — un redzi maršrutu interaktīvā kartē.</p>
@@ -48,6 +48,9 @@
         </button>
         <button data-mode="wheelchair">
           <span class="mode-icon">♿</span> Ratiņkrēsls
+        </button>
+        <button data-mode="pets">
+          <span class="mode-icon">🐾</span> Mājdzīvnieki
         </button>
       </div>
 
@@ -101,7 +104,32 @@
 
   <script>
     const API_KEY = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjM4OWViNTMxODlhYzQ4Y2Y5N2Q1OTc1ZWM5NmNlZmU1IiwiaCI6Im11cm11cjY0In0=";
-    const API_BASE = 'http://localhost:5000/api';
+
+    let API_BASE = 'http://127.0.0.1:5000/api'; // Will auto-detect if unavailable
+
+    // Auto-detect backend: try ports 5000, then 5001
+    async function detectBackendPort() {
+      const ports = [5000, 5001];
+      for (const port of ports) {
+        try {
+          const res = await fetch(`http://127.0.0.1:${port}/api/routes?mode=walk`, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'include'
+          });
+          if (res.ok) {
+            API_BASE = `http://127.0.0.1:${port}/api`;
+            // Backend detected on port ${port}
+            return;
+          }
+        } catch (e) {
+          // Port unavailable, try next
+          console.warn('Backend port probe failed:', e.message);
+        }
+      }
+      console.warn('[WARN] Backend detection failed. Falling back to port 5001 (recommended when port 5000 is blocked by system services).');
+      API_BASE = 'http://127.0.0.1:5001/api';
+    }
 
     const SPEEDS = { 
       walk: 5, 
@@ -134,17 +162,23 @@
     let allRoutes = {};
 
     window.onload = async function() {
+      // Auto-detect backend port before making API calls
+      await detectBackendPort();
+      
       // Pārbauda sesiju
       await checkSession();
       
       // Inicializē karti
+      // Initialize map
       map = L.map("map").setView([56.82876, 24.23881], 12);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "© OpenStreetMap contributors"
       }).addTo(map);
       routeLayer = L.layerGroup().addTo(map);
+      // Map initialized
 
       // Ielādē visus maršrutus
+      // Loading routes
       await loadAllRoutes();
       
       // Iestata event listeners
@@ -211,15 +245,17 @@
     }
 
     async function loadAllRoutes() {
+      // loadAllRoutes starting
       const modes = ['walk', 'bike', 'skate', 'run', 'wheelchair'];
       
       for (const mode of modes) {
         try {
-          const response = await fetch(`${API_BASE}/routes?mode=${mode}`);
+          const url = `${API_BASE}/routes?mode=${mode}`;
+          const response = await fetch(url);
           const routes = await response.json();
           allRoutes[mode] = routes;
         } catch (error) {
-          console.error(`Kļūda ielādējot ${mode} maršrutus:`, error);
+          console.error('[ERROR] Failed to load', mode, ':', error);
           allRoutes[mode] = [];
         }
       }
@@ -281,10 +317,14 @@
     async function selectRoute(route) {
       activeRouteId = route.id;
       activeRoute = route;
-      
+
       // Atjauno UI
-      document.querySelectorAll(".route-item").forEach(el => el.classList.remove("active"));
-      event.currentTarget.classList.add("active");
+      document.querySelectorAll(".route-item").forEach(e => e.classList.remove("active"));
+      try {
+        event.currentTarget.classList.add("active");
+      } catch (e) {
+        // ignore if event not available
+      }
       
       // Iespējo pabeigšanas pogu, ja lietotājs ir ielogojies
       if (currentUser) {
@@ -305,8 +345,8 @@
 
       try {
         const profile = PROFILES[activeMode] === "wheelchair" ? "wheelchair" : PROFILES[activeMode];
+
         const url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}`;
-        
         const res = await fetch(url);
         const data = await res.json();
 

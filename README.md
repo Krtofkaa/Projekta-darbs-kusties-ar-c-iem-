@@ -5,6 +5,7 @@ Interaktīva tīmekļa lietojumprogramma Ķekavas novada pastaigu taku apskatei 
 ## Funkcionalitāte
 
 ### 🗺️ Galvenās iespējas
+
 - **5 aktivitāšu veidi:** Kājām, Ritenis, Skrituļslidas, Skriešana, Ratiņkrēsls
 - **30+ reāli maršruti** Ķekavas novadā ar precīzām GPS koordinātām
 - **Interaktīva karte** ar OpenStreetMap un Leaflet
@@ -12,6 +13,7 @@ Interaktīva tīmekļa lietojumprogramma Ķekavas novada pastaigu taku apskatei 
 - **Maršrutu zīmēšana** izmantojot OpenRouteService API
 
 ### 👤 Lietotāju sistēma
+
 - Reģistrācija un ielogošanās
 - Progresu sekošana (kopējais attālums, pabeigto maršrutu skaits)
 - Maršrutu atzīmēšana kā pabeigtiem
@@ -21,17 +23,20 @@ Interaktīva tīmekļa lietojumprogramma Ķekavas novada pastaigu taku apskatei 
 ## Instalācija
 
 ### Prasības
+
 - Python 3.8+
 - pip (Python pakotņu pārvaldnieks)
 
 ### Soļi
 
 1. **Instalē nepieciešamās Python bibliotēkas:**
+
 ```bash
 pip install flask flask-cors --break-system-packages
 ```
 
 2. **Pārbaudi, vai visi faili ir izveidoti:**
+
 - `server.py` - Flask serveris
 - `database_schema.sql` - Datubāzes struktūra
 - `index.html` - Galvenā lapa
@@ -40,6 +45,7 @@ pip install flask flask-cors --break-system-packages
 - `style.css` - Stili
 
 3. **Palaid serveri:**
+
 ```bash
 python server.py
 ```
@@ -47,22 +53,25 @@ python server.py
 Serveris palaidīsies uz `http://localhost:5000`
 
 4. **Atver pārlūkprogrammu:**
-Ej uz `http://localhost:5000`
+   Ej uz `http://localhost:5000`
 
 ## Datubāzes struktūra
 
 Datubāze tiek automātiski izveidota pirmajā palaišanas reizē:
 
 ### Tabulas
+
 - **users** - Lietotāju informācija
 - **routes** - Visi pieejamie maršruti
 - **user_completed_routes** - Lietotāju pabeigto maršrutu vēsture
 - **user_stats** - Lietotāju statistika
 
 ### Sākotnējie dati
+
 Serveris automātiski ievieto 30+ maršrutus Ķekavas novadā:
 
 #### Kājām (9 maršruti)
+
 - Ķekavas parka aplis (2.4 km, viegla)
 - Titurgas ezera aplis (1.5 km, viegla)
 - Meža galerija (1.5 km, viegla)
@@ -74,6 +83,7 @@ Serveris automātiski ievieto 30+ maršrutus Ķekavas novadā:
 - Baldones Lielais loks (20.0 km, grūta)
 
 #### Ritenis (6 maršruti)
+
 - Baldones veloceļš (8.0 km, viegla)
 - Baložu-Ķekava veloceļš (12.0 km, viegla)
 - Daugavas krasta velotaka (15.0 km, vidēja)
@@ -82,11 +92,13 @@ Serveris automātiski ievieto 30+ maršrutus Ķekavas novadā:
 - Lielais Ķekavas aplis (93.8 km, grūta)
 
 #### Skrituļslidas (3 maršruti)
+
 - Ķekavas parks - asfalta loks (1.8 km, viegla)
 - Baložu centra taka (3.5 km, viegla)
 - Baldones bruģis (5.0 km, vidēja)
 
 #### Skriešana (5 maršruti)
+
 - Ķekavas parka 5K (5.0 km, viegla)
 - Baložu ezera kross (7.5 km, vidēja)
 - Baldones puskalnains 10K (10.0 km, vidēja)
@@ -94,6 +106,7 @@ Serveris automātiski ievieto 30+ maršrutus Ķekavas novadā:
 - Ķekavas pus-maratons (21.1 km, grūta)
 
 #### Ratiņkrēsli (4 maršruti)
+
 - Ķekavas parks - pieejamais aplis (1.2 km, viegla)
 - Titurgas ezera pludmale (0.8 km, viegla)
 - Baldones centra taka (2.0 km, viegla)
@@ -102,50 +115,68 @@ Serveris automātiski ievieto 30+ maršrutus Ķekavas novadā:
 ## API Endpoints
 
 ### Autentifikācija
+
 - `POST /api/register` - Jauna lietotāja reģistrācija
 - `POST /api/login` - Ielogošanās
 - `POST /api/logout` - Iziet no sistēmas
 - `GET /api/check-session` - Pārbauda sesijas statusu
 
 ### Maršruti
+
+- `GET /api/routes?mode=walk` - Iegūst visus maršrutus pēc veida
 - `GET /api/routes?mode=walk` - Iegūst visus maršrutus pēc veida
 - `POST /api/routes/<id>/complete` - Atzīmē maršrutu kā pabeigtu
 
+### OpenRouteService API
+
+Frontend zīmē maršrutus izmantojot OpenRouteService. Projektā `index.html` ir mainīgais
+`API_KEY` kurā jāievieto tava OpenRouteService atslēga (lokālai attīstībai). Piemērs:
+
+```js
+const API_KEY = "your_openrouteservice_api_key_here";
+```
+
+Pēc atslēgas ievietošanas atver `index.html` pārlūkā vai startē Live Server.
+
 ### Statistika
+
 - `GET /api/user/stats` - Iegūst lietotāja statistiku un vēsturi
 
 ## Izmantotās tehnoloģijas
 
 ### Backend
+
 - **Flask** - Python tīmekļa ietvars
 - **SQLite3** - Datubāze
 - **Flask-CORS** - Cross-Origin Resource Sharing
 
 ### Frontend
+
 - **Leaflet.js** - Interaktīva karte
 - **OpenStreetMap** - Kartes dati
 - **OpenRouteService API** - Maršrutu plānošana
 - **Vanilla JavaScript** - Nav nepieciešams nekāds framework
 
 ### Dizains
+
 - **CSS3** - Moderns, gradientu dizains
 - **Responsive dizains** - Darbojas uz visām ierīcēm
 - **Glassmorphism** - Mūsdienīgi stikla efekti
 
-## Konfigurācija
+### Konfigurācija
 
-### OpenRouteService API
-Lietojumprogramma izmanto OpenRouteService API maršrutu zīmēšanai. 
-Pašreizējā API atslēga: `5b3ce3597851100001cf62481c0690d3`
+Piezīme: ja nestrādā uz portas 5000 (macOS var aizņemt šo portu), izmanto portu 5001:
 
-Ja nepieciešams, vari iegūt savu bezmaksas API atslēgu:
-1. Reģistrējies uz https://openrouteservice.org/
-2. Izveido jaunu API atslēgu
-3. Aizvieto `API_KEY` mainīgo `index.html` failā
+```bash
+PORT=5001 python server.py
+```
+
+<!-- ORS proxy & caching removed during revert -->
 
 ## Problēmu risināšana
 
 ### Serveris nepalaidās
+
 ```bash
 # Pārbaudi vai Flask ir instalēts
 pip list | grep Flask
@@ -155,15 +186,18 @@ pip install flask flask-cors --break-system-packages
 ```
 
 ### Karte nerādās
+
 - Pārbaudi interneta savienojumu (nepieciešams kartes ielādei)
 - Pārbaudi pārlūkprogrammas console (F12) kļūdu ziņojumiem
 
 ### Maršruti nezīmējas
+
 - Pārbaudi OpenRouteService API atslēgu
 - Pārbaudi interneta savienojumu
 - Pārbaudi console kļūdu ziņojumiem
 
 ### Datubāzes kļūda
+
 ```bash
 # Dzēš datubāzi un izveido no jauna
 rm kekava_trails.db
@@ -173,6 +207,7 @@ python server.py
 ## Turpmākā attīstība
 
 ### Plānotās iespējas
+
 - [ ] Maršrutu meklēšana pēc vārda
 - [ ] Maršrutu filtrēšana pēc attāluma
 - [ ] Lietotāju līderbords

@@ -13,7 +13,7 @@
   --light: #ECF0F1;
   --success: #27AE60;
   --danger: #E74C3C;
-  --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient: linear-gradient(135deg, #b9cf70 0%, #97bc2b 100%);
 }
 
 #profilePic {
@@ -25,7 +25,7 @@
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #b9cf70 0%, #97bc2b 100%);
   min-height: 100vh;
   color: var(--dark);
 }
@@ -277,7 +277,7 @@ header {
 
 .route-item.active {
   background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-  border-color: #667eea;
+  border-color: #b9cf70;
 }
 
 .route-item.active::before {
@@ -325,7 +325,7 @@ header {
 
 /* Stats section */
 .stats-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #b9cf70 0%, #97bc2b 100%);
   color: white;
   padding: 20px;
   border-radius: 15px;
@@ -415,8 +415,8 @@ header {
 }
 
 .auth-logo {
-  width: 80px;
-  height: 80px;
+  width: 120px;
+  height: 120px;
   margin: 0 auto 20px;
   background: var(--gradient);
   border-radius: 20px;
@@ -460,7 +460,7 @@ header {
 
 .form-group input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #b9cf70;
   box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
 
@@ -478,7 +478,7 @@ header {
 }
 
 .auth-footer a {
-  color: #667eea;
+  color: #b9cf70;
   text-decoration: none;
   font-weight: 600;
 }
@@ -575,7 +575,7 @@ header {
 /* Loading spinner */
 .spinner {
   border: 3px solid var(--light);
-  border-top: 3px solid #667eea;
+  border-top: 3px solid #b9cf70;
   border-radius: 50%;
   width: 40px;
   height: 40px;

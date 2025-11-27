@@ -3,8 +3,8 @@ from flask_cors import CORS
 import sqlite3
 import hashlib
 import secrets
-from datetime import datetime
 import os
+
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
@@ -325,7 +325,7 @@ def insert_default_routes(conn):
             'description': 'Īss asfalta aplis pa parka līdzenajām takām. Pieejams ratiņkrēsliem.',
             'distance_km': 1.2,
             'difficulty': 'viegla',
-            'mode': 'wheelchair',
+            'mode': '',
             'start_lat': 56.82876,
             'start_lon': 24.23881,
             'end_lat': 56.82876,
@@ -543,7 +543,10 @@ def get_user_stats():
         'recent_routes': [dict(r) for r in completed]
     })
 
+
 if __name__ == '__main__':
     if not os.path.exists(DATABASE):
         init_db()
-    app.run(debug=True, port=5000)
+    # Allow overriding the port via the PORT environment variable (useful for dev)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=True, port=port)
