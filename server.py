@@ -219,43 +219,6 @@ def insert_default_routes(conn):
             'color': '#74B9FF'
         },
         
-        # SKRITUĻSLIDES maršruti
-        {
-            'name': 'Ķekavas parks - asfalta loks',
-            'description': 'Gluds asfalta aplis pa parka galvenajām takām. Ideāls skrituļslidām.',
-            'distance_km': 1.8,
-            'difficulty': 'viegla',
-            'mode': 'skate',
-            'start_lat': 56.82876,
-            'start_lon': 24.23881,
-            'end_lat': 56.82876,
-            'end_lon': 24.23881,
-            'color': '#FF6B6B'
-        },
-        {
-            'name': 'Baložu centra taka',
-            'description': 'Asfaltēta taka cauri Baložu centram līdz Titurgas ezeram.',
-            'distance_km': 3.5,
-            'difficulty': 'viegla',
-            'mode': 'skate',
-            'start_lat': 56.872932,
-            'start_lon': 24.132822,
-            'end_lat': 56.873578,
-            'end_lon': 24.138160,
-            'color': '#4ECDC4'
-        },
-        {
-            'name': 'Baldones bruģis',
-            'description': 'Bruģēti ceļi cauri Baldones vēsturiskajam centram.',
-            'distance_km': 5.0,
-            'difficulty': 'vidēja',
-            'mode': 'skate',
-            'start_lat': 56.7445,
-            'start_lon': 24.4008,
-            'end_lat': 56.7445,
-            'end_lon': 24.4008,
-            'color': '#95E1D3'
-        },
         
         # SKRIEŠANA maršruti
         {
