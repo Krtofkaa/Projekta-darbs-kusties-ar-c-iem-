@@ -56,7 +56,9 @@
   </div>
 
   <script>
-    const API_BASE = 'http://localhost:5000/api';
+    // Izmanto detektēto API_BASE, ja pieejams (Script.js mēģinās to iestatīt),
+    // citādi izmanto noklusējumu uz 127.0.0.1:5000
+    const API_BASE = window.API_BASE || 'http://127.0.0.1:5000/api';
 
     async function handleLogin(event) {
       event.preventDefault();
@@ -74,7 +76,17 @@
       submitBtn.textContent = 'Ielogojas...';
 
       try {
-        const response = await fetch(`${API_BASE}/login`, {
+        // Pagaidām, ja Script.js vēl nav noteicis API_BASE, pagaidām mazliet
+        async function ensureApiBase(timeout = 1500) {
+          const start = Date.now();
+          while (!window.API_BASE && Date.now() - start < timeout) {
+            await new Promise(r => setTimeout(r, 100));
+          }
+        }
+        await ensureApiBase();
+        const base = window.API_BASE || API_BASE;
+
+        const response = await fetch(`${base}/login`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -104,5 +116,7 @@
       }
     }
   </script>
+  <!-- HELP: vienkārša poga — pievieno no ārējā Script.js -->
+  <script src="Script.js"></script>
 </body>
 </html>
