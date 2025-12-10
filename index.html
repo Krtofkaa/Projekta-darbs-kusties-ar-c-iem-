@@ -16,6 +16,9 @@
 
 <body>
   <header>
+
+    <script src="js/script.js"></script>
+
     <div class="header-left">
       <div class="logo"><img src="Calis.png" id="profilePic"></div>
       <div class="header-info">
@@ -39,9 +42,6 @@
         </button>
         <button data-mode="bike">
           <span class="mode-icon">🚴</span> Ritenis
-        </button>
-        <button data-mode="skate">
-          <span class="mode-icon">⛸️</span> Skrituļslidas
         </button>
         <button data-mode="run">
           <span class="mode-icon">🏃</span> Skriešana
@@ -102,14 +102,16 @@
     <div id="map" class="panel"></div>
   </div>
 
+
+
   <script>
-    // 🔑 OPENROUTESERVICE API atslēga - izmanto maršrutu aprēķiniem (mājdzīvnieki neieskaitīti)
+    // OPENROUTESERVICE API atslēga - izmanto maršrutu aprēķiniem (mājdzīvnieki neieskaitīti)
     const API_KEY = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjM4OWViNTMxODlhYzQ4Y2Y5N2Q1OTc1ZWM5NmNlZmU1IiwiaCI6Im11cm11cjY0In0=";
 
-    // 🌐 MŪSU BACKEND API PAMATADRESE - sākumā iestatīta uz 5000
+    // MŪSU BACKEND API PAMATADRESE - sākumā iestatīta uz 5000
     let API_BASE = 'http://127.0.0.1:5000/api';
 
-    // 🔍 MEKLĒ BACKEND - Mēģina portu 5000, tad 5001, jo Windows var blokēt 5000
+    // MEKLĒ BACKEND - Mēģina portu 5000, tad 5001, jo Windows var blokēt 5000
     async function detectBackendPort() {
       const ports = [5000, 5001]; // Portas, kuras mēģināsim
       for (const port of ports) {
@@ -134,49 +136,46 @@
       API_BASE = 'http://127.0.0.1:5001/api';
     }
 
-    // ⚡ ĀTRUMI (km/h) - cik ātri cilvēks var pārvietoties katram veidam
+    // ĀTRUMI (km/h) - cik ātri cilvēks var pārvietoties katram veidam
     const SPEEDS = { 
       walk: 5,          // Pastaigas ātrums: 5 km/h
       bike: 15,         // Velosipēda ātrums: 15 km/h
-      skate: 12,        // Skrituļslidu ātrums: 12 km/h
       run: 10,          // Skriešanas ātrums: 10 km/h
       wheelchair: 4     // Ratiņkrēsla ātrums: 4 km/h
     };
     
-    // 🗺️ MARŠRUTĒŠANAS PROFILI - OpenRouteService API kodiem atbilstoši profili
+    // MARŠRUTĒŠANAS PROFILI - OpenRouteService API kodiem atbilstoši profili
     const PROFILES = { 
       walk: "foot-walking",      // Kājām: gājēja profils
       bike: "cycling-regular",   // Ritenis: parastā velosipēda profils
-      skate: "cycling-regular",  // Skrituļslidas: izmanto vienu profilu ar riteni
       run: "foot-running",       // Skriešana: skrējēja profils
       wheelchair: "wheelchair"   // Ratiņkrēsls: pieejamības profils
     };
 
-    // 📝 APRAKSTI - Vienkāršie teksti, kas rāda dažādus maršrutus
+    // APRAKSTI - Vienkāršie teksti, kas rāda dažādus maršrutus
     const MODE_DESCRIPTIONS = {
       walk: "Mierīga pastaigu taka svaigā gaisā.",
       bike: "Ātri un brīvi ar velosipēdu.",
-      skate: "Ātrs brauciens ar skrituļslidām.",
       run: "Sportiska skriešana brīvā dabā.",
       wheelchair: "Pieejams maršruts ratiņkrēsliem."
     };
 
-    // 🎯 GLOBĀLIE MAINĪGIE - informācija, kuru izmantojam visā programmā
+    // GLOBĀLIE MAINĪGIE - informācija, kuru izmantojam visā programmā
     let activeMode = "walk";           // Pašreizējais izvēlētais veids (kājām, ritenis utt.)
     let activeRouteId = null;          // Pašreizējai izvēlētā maršruta ID numurs
     let activeRoute = null;            // Pilna informācija par izvēlēto maršrutu
     let map, routeLayer, currentUser = null; // Karte, slāņi un pielogojies lietotājs
     let allRoutes = {};                // Visi maršruti, grupēti pēc tipa
 
-    // 🚀 PALAIŠANAS FUNKCIJA - Izpildās tūlīt, kad lapa ielādējas
+    //PALAIŠANAS FUNKCIJA - Izpildās tūlīt, kad lapa ielādējas
     window.onload = async function() {
-      // 1️⃣ Meklējam, uz kura porta darbojas mūsu backend
+      // Meklējam, uz kura porta darbojas mūsu backend
       await detectBackendPort();
       
-      // 2️⃣ Pārbaudām, vai kāds lietotājs ir pielogojies
+      // Pārbaudām, vai kāds lietotājs ir pielogojies
       await checkSession();
       
-      // 3️⃣ Inicializējam (sākam) interaktīvo karti
+      // Inicializējam (sākam) interaktīvo karti
       map = L.map("map").setView([56.82876, 24.23881], 12); // Skaita uz Ķekavas
       // Pievienojam karti kartītes no OpenStreetMap
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -185,17 +184,17 @@
       // Izveido slāni, kur rādīsim maršrutus (līnijas un marķierus)
       routeLayer = L.layerGroup().addTo(map);
 
-      // 4️⃣ Ielādējam VISUS maršrutus no servera
+      // Ielādējam VISUS maršrutus no servera
       await loadAllRoutes();
       
-      // 5️⃣ Iestata noklausītājus (listeners) uz pogu klikšķiem
+      // Iestata noklausītājus (listeners) uz pogu klikšķiem
       setupModeButtons();
       
-      // 6️⃣ Parāda noklusētos maršrutus (kājām)
+      // Parāda noklusētos maršrutus (kājām)
       displayRoutes(activeMode);
     };
 
-    // 🔐 PĀRBAUDA SESIJU - Noskaidro, vai lietotājs ir pielogojies
+    // PĀRBAUDA SESIJU - Noskaidro, vai lietotājs ir pielogojies
     async function checkSession() {
       try {
         // Pieprasa no servera: "Vai šis lietotājs ir pielogojies?"
@@ -231,7 +230,7 @@
       document.getElementById('userStatsPanel').style.display = 'block';
     }
 
-    // 🚪 IZLOGOTIES - Lietotājs nospiedz "Iziet" pogu
+    // IZLOGOTIES - Lietotājs nospiedz "Iziet" pogu
     async function logout() {
       try {
         // Paziņoj serverim, ka gribam iziet
@@ -246,7 +245,7 @@
       }
     }
 
-    // 📊 IELĀDĒ LIETOTĀJA STATISTIKU - Kopējais km un pabeigto maršrutu skaits
+    // IELĀDĒ LIETOTĀJA STATISTIKU - Kopējais km un pabeigto maršrutu skaits
     async function loadUserStats() {
       try {
         // Pieprasa lietotāja statistiku no servera
@@ -263,10 +262,10 @@
       }
     }
 
-    // 📥 IELĀDĒ VISUS MARŠRUTUS - No servera iegūst visus maršrutus visiem veidiem
+    // IELĀDĒ VISUS MARŠRUTUS - No servera iegūst visus maršrutus visiem veidiem
     async function loadAllRoutes() {
       // Visi pieejamie veidi
-      const modes = ['walk', 'bike', 'skate', 'run', 'wheelchair'];
+      const modes = ['walk', 'bike', 'run', 'wheelchair'];
       
       // Katram veidam pieprasa maršrutus no servera
       for (const mode of modes) {
@@ -283,14 +282,14 @@
           // Saglabā maršrutus mūsu datu struktūrā
           allRoutes[mode] = routes;
         } catch (error) {
-          console.error('[ERROR] Failed to load', mode, ':', error);
+          console.error('[ERROR] Nesanāca ielādēt ', mode, ':', error);
           // Ja kļūda - iestatam tukšu masīvu
           allRoutes[mode] = [];
         }
       }
     }
 
-    // 📋 PARĀDA MARŠRUTUS - Izvēlētā tipa maršrutus labajā panelī kā sarakstu
+    // PARĀDA MARŠRUTUS - Izvēlētā tipa maršrutus labajā panelī kā sarakstu
     function displayRoutes(mode) {
       const list = document.getElementById("routesList");
       const routes = allRoutes[mode] || [];
@@ -327,7 +326,7 @@
       });
     }
 
-    // 🔘 IESTATA MODU POGAS - Kad klikšķina uz kājām/ritenim/utt. - mainās darbības
+    // IESTATA MODU POGAS - Kad klikšķina uz kājām/ritenim/utt. - mainās darbības
     function setupModeButtons() {
       // Atrod VISAS modu pogas (kājām, ritenis, utt.)
       document.querySelectorAll(".modes button").forEach(btn => {
@@ -356,7 +355,7 @@
       });
     }
 
-    // 🎯 IZVĒLAS MARŠRUTU - Lietotājs klikšķina uz maršruta sarakstā
+    //  IZVĒLAS MARŠRUTU - Lietotājs klikšķina uz maršruta sarakstā
     async function selectRoute(route) {
       activeRouteId = route.id;           // Saglabā maršruta ID
       activeRoute = route;                // Saglabā pilnu maršruta info
@@ -379,7 +378,7 @@
       await drawRoute(route);
     }
 
-    // 🎨 ZĪMĒ MARŠRUTU - Uz kartes rāda maršruta līniju, marķierus un informāciju
+    // ZĪMĒ MARŠRUTU - Uz kartes rāda maršruta līniju, marķierus un informāciju
     async function drawRoute(route) {
       // Notīra kartes slāni (noņem vecās līnijas)
       routeLayer.clearLayers();
@@ -416,7 +415,7 @@
           }).addTo(routeLayer);
           
           // Pievieno sākuma marķieri
-          L.marker(start).addTo(routeLayer)
+          L.marker([start], {icon: redIcon}).addTo(routeLayer)
             .bindPopup(`<b>Sākums:</b> ${route.name}`);
           
           // Pievieno beigu marķieri (tikai ja NAV aplis)
@@ -506,7 +505,7 @@
 
         // Pārbauda, vai paziņojums bija veiksmīgs
         if (response.ok) {
-          alert('🎉 Apsveicu! Maršruts atzīmēts kā pabeigts!');
+          alert('🎉 Apsveicu! Maršruts atzīmēts, kā pabeigts!');
           // Atjaunina statistiku (progresa paneli)
           await loadUserStats();
           // Atspējo pogu
