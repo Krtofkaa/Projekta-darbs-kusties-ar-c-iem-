@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS routes (
     start_lon REAL NOT NULL,
     end_lat REAL NOT NULL,
     end_lon REAL NOT NULL,
+    poi_lat REAL NOT NULL,
+    poi_lon REAL NOT NULL,
     color TEXT NOT NULL
 );
 

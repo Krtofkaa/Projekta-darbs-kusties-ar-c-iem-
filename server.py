@@ -46,6 +46,8 @@ def insert_default_routes(conn):
             'start_lon': 24.23881,
             'end_lat': 56.82650,
             'end_lon': 24.23980,
+            'poi_lat':56.829576,
+            'poi_lon':24.236517,
             'color': '#FF6B35'
         },
         {
@@ -58,6 +60,8 @@ def insert_default_routes(conn):
             'start_lon': 24.132822,
             'end_lat': 56.873578,
             'end_lon': 24.138160,
+            'poi_lat':56.829576,
+            'poi_lon':24.236517,
             'color': '#4ECDC4'
         },
         {
