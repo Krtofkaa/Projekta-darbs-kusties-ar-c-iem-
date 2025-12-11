@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Staigā ar cāļiem — Ķekavas takas</title>
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -12,12 +14,13 @@
   <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
 
   <link href="style.css" rel="stylesheet" type="text/css" />
+  <script src="script.js"></script>
+
 </head>
 
 <body>
   <header>
 
-    <script src="js/script.js"></script>
 
     <div class="header-left">
       <div class="logo"><img src="Calis.png" id="profilePic"></div>
@@ -415,7 +418,7 @@
           }).addTo(routeLayer);
           
           // Pievieno sākuma marķieri
-          L.marker([start], {icon: redIcon}).addTo(routeLayer)
+          L.marker(start, {icon: redIcon}).addTo(routeLayer)
             .bindPopup(`<b>Sākums:</b> ${route.name}`);
           
           // Pievieno beigu marķieri (tikai ja NAV aplis)
@@ -521,7 +524,7 @@
       }
     }
   </script>
-  <!-- HELP: vienkārša poga — pievieno no ārējā Script.js -->
-  <script src="Script.js"></script>
+<button class="btn btn-secondary" onclick="window.location.href='help.html'">Palīdzība</button>
+</div>
 </body>
 </html>
