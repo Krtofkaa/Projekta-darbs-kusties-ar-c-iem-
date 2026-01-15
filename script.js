@@ -273,105 +273,141 @@
 
     // ZĪMĒ MARŠRUTU - Uz kartes rāda maršruta līniju, marķierus un informāciju
     async function drawRoute(route) {
-      // Notīra kartes slāni (noņem vecās līnijas)
-      routeLayer.clearLayers();
+  routeLayer.clearLayers();
 
-      // Sākuma un beigu koordinātes
+  // Ja ir geojson, zīmē no tā!
+  if (route.geojson) {
+    let geojsonObj;
+    try {
+      geojsonObj = typeof route.geojson === "string" ? JSON.parse(route.geojson) : route.geojson;
+      const geoLayer = L.geoJSON(geojsonObj, {
+        style: { color: route.color, weight: 6, opacity: 0.8 }
+      }).addTo(routeLayer);
+      map.fitBounds(geoLayer.getBounds(), { padding: [50, 50] });
+      // Marķieri
       const start = [route.start_lat, route.start_lon];
-      const end = [route.end_lat, route.end_lon];
-      const poi = [route.poi_lat, route.poi_lon];
-      
-      // Pārbauda, vai maršruts ir APLIS (sākums un beigas ir vienā vietā)
-      // Ja starpība mazāka par 0.001 grādiem - tas ir aplis
-      const isLoop = Math.abs(start[0] - end[0]) < 0.001 && Math.abs(start[1] - end[1]) < 0.001;
-
-      try {
-        // Izvēlas pareizu profilu (foot-walking, cycling-regular, utt.)
-        const profile = PROFILES[activeMode] === "wheelchair" ? "wheelchair" : PROFILES[activeMode];
-
-        // Pieprasā OpenRouteService API aprēķināt maršrutu
-        const url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}`;
-        const res = await fetch(url);
-        const data = await res.json();
-
-        // Ja API atgrieza datus - zīmē maršrutu
-        if (data.features && data.features.length > 0) {
-          // Pārveido API koordinātas (lon,lat) uz Leaflet koordinātām (lat,lon)
-          const coords = data.features[0].geometry.coordinates.map(c => [c[1], c[0]]);
-          // Iegūst maršruta garumu kilometros
-          const dist = data.features[0].properties.summary.distance / 1000;
-
-          // Zīmē maršruta līniju uz kartes
-          const poly = L.polyline(coords, { 
-            color: route.color,    // Maršruta krāsa
-            weight: 6,             // Līnijas biezums
-            opacity: 0.8           // Caurspīdīgums
-          }).addTo(routeLayer);
-          
-          // Pievieno sākuma marķieri
-          L.marker(start).addTo(routeLayer)
-            .bindPopup(`<b>Sākums:</b> ${route.name}`);
-
-          //Centiens ielikt apskates objektu
-          L.marker(poi, {icon: redIcon}).addTo(routeLayer)
-            .bindPopup(`<b>Apskates objekts:</b> ${route.name}`);
-          
-          // Pievieno beigu marķieri (tikai ja NAV aplis)
-          if (!isLoop) {
-            L.marker(end).addTo(routeLayer)
-              .bindPopup(`<b>Beigas:</b> ${route.name}`);
-          }
-
-          // Pielāgo karti, lai rādītu visu maršrutu ar robežām
-          map.fitBounds(poly.getBounds(), { padding: [50, 50] });
-
-          // ATJAUNINA STATISTIKU PANELI
-          const mins = Math.round((dist / SPEEDS[activeMode]) * 60); // Aprēķina laiku minūtēs
-          document.getElementById("distance").textContent = dist.toFixed(2) + " km";
-          document.getElementById("time").textContent = mins + " min";
-          document.getElementById("difficulty").innerHTML = `
-            <span class="route-difficulty difficulty-${route.difficulty}">
-              ${route.difficulty}
-            </span>
-          `;
-          document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
-        }
-      } catch (error) {
-        console.error('Kļūda zīmējot maršrutu:', error);
-        
-        // KĻŪDAS APSTRĀDE - Ja API nedarbojas, zīmē vienkāršu līniju
-        const simpleLine = L.polyline([start, end], {
-          color: route.color,
-          weight: 6,
-          opacity: 0.8,
-          dashArray: '10, 10' // Pārtraukta līnija (domuzīmes)
-        }).addTo(routeLayer);
-        
-        // Pievieno marķierus
-        L.marker(start).addTo(routeLayer)
-          .bindPopup(`<b>Sākums:</b> ${route.name}`);
-
-        L.marker(poi).addTo(routeLayer)
+      L.marker(start).addTo(routeLayer).bindPopup(`<b>Sākums:</b> ${route.name}`);
+      if (route.poi_lat && route.poi_lon) {
+        L.marker([route.poi_lat, route.poi_lon], {icon: redIcon}).addTo(routeLayer)
           .bindPopup(`<b>Apskates objekts:</b> ${route.name}`);
-        
-        if (!isLoop) {
-          L.marker(end).addTo(routeLayer)
-            .bindPopup(`<b>Beigas:</b> ${route.name}`);
-        }
-        
-        map.fitBounds(simpleLine.getBounds(), { padding: [50, 50] });
-        
-        // Atjaunina statistiku ar datu bāzes datiem (nevis API)
-        const mins = Math.round((route.distance_km / SPEEDS[activeMode]) * 60);
-        document.getElementById("distance").textContent = route.distance_km.toFixed(2) + " km";
-        document.getElementById("time").textContent = mins + " min";
-        document.getElementById("difficulty").innerHTML = `
-          <span class="route-difficulty difficulty-${route.difficulty}">
-            ${route.difficulty}
-          </span>
-        `;
-        document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
       }
+      // Statistika
+      const mins = Math.round((route.distance_km / SPEEDS[activeMode]) * 60);
+      document.getElementById("distance").textContent = route.distance_km.toFixed(2) + " km";
+      document.getElementById("time").textContent = mins + " min";
+      document.getElementById("difficulty").innerHTML = `
+        <span class="route-difficulty difficulty-${route.difficulty}">
+          ${route.difficulty}
+        </span>
+      `;
+      document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
+      return;
+    } catch (e) {
+      console.warn("Nederīgs GeoJSON maršrutam:", route.name, e);
+      // Ja kļūda, turpina ar standarta loģiku
+    }
+  }
+
+  const start = [route.start_lat, route.start_lon];
+  const end = [route.end_lat, route.end_lon];
+  const poi = route.poi_lat && route.poi_lon ? [route.poi_lat, route.poi_lon] : null;
+
+  const isLoop = Math.abs(start[0] - end[0]) < 0.0001 && Math.abs(start[1] - end[1]) < 0.0001;
+
+  try {
+    const profile = PROFILES[activeMode] === "wheelchair" ? "wheelchair" : PROFILES[activeMode];
+    let url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}`;
+    if (isLoop && poi) {
+      // Ja aplis, pievieno POI kā starppunktu
+      url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}&via=${poi[1]},${poi[0]}`;
+    }
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.features && data.features.length > 0 && data.features[0].geometry.coordinates.length > 1) {
+      const coords = data.features[0].geometry.coordinates.map(c => [c[1], c[0]]);
+      const dist = data.features[0].properties.summary.distance / 1000;
+
+      const poly = L.polyline(coords, { 
+        color: route.color,
+        weight: 6,
+        opacity: 0.8
+      }).addTo(routeLayer);
+
+      L.marker(start).addTo(routeLayer)
+        .bindPopup(`<b>Sākums:</b> ${route.name}`);
+
+      if (poi) {
+        L.marker(poi, {icon: redIcon}).addTo(routeLayer)
+          .bindPopup(`<b>Apskates objekts:</b> ${route.name}`);
+      }
+
+      if (!isLoop) {
+        L.marker(end).addTo(routeLayer)
+          .bindPopup(`<b>Beigas:</b> ${route.name}`);
+      }
+
+      map.fitBounds(poly.getBounds(), { padding: [50, 50] });
+
+      const mins = Math.round((dist / SPEEDS[activeMode]) * 60);
+      document.getElementById("distance").textContent = dist.toFixed(2) + " km";
+      document.getElementById("time").textContent = mins + " min";
+      document.getElementById("difficulty").innerHTML = `
+        <span class="route-difficulty difficulty-${route.difficulty}">
+          ${route.difficulty}
+        </span>
+      `;
+      document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
+      return;
+    }
+  } catch (error) {
+    // ...existing error handling...
+  }
+
+  // Ja API nedarbojas vai nav līnijas, zīmē apli ar POI vai mākslīgu apli
+  let linePoints = [start];
+  if (poi) {
+    linePoints.push(poi);
+    linePoints.push(end);
+  } else if (isLoop) {
+    // Izveido mākslīgu apli ar nelielu nobīdi
+    const offset = 0.001;
+    linePoints.push([start[0] + offset, start[1]]);
+    linePoints.push([start[0], start[1] + offset]);
+    linePoints.push(start); // atpakaļ uz sākumu
+  } else {
+    linePoints.push(end);
+  }
+
+  const simpleLine = L.polyline(linePoints, {
+    color: route.color,
+    weight: 6,
+    opacity: 0.8,
+    dashArray: '10, 10'
+  }).addTo(routeLayer);
+
+  L.marker(start).addTo(routeLayer)
+    .bindPopup(`<b>Sākums:</b> ${route.name}`);
+  if (poi) {
+    L.marker(poi, {icon: redIcon}).addTo(routeLayer)
+      .bindPopup(`<b>Apskates objekts:</b> ${route.name}`);
+  }
+  if (!isLoop) {
+    L.marker(end).addTo(routeLayer)
+      .bindPopup(`<b>Beigas:</b> ${route.name}`);
+  }
+
+  map.fitBounds(simpleLine.getBounds(), { padding: [50, 50] });
+
+  const mins = Math.round((route.distance_km / SPEEDS[activeMode]) * 60);
+  document.getElementById("distance").textContent = route.distance_km.toFixed(2) + " km";
+  document.getElementById("time").textContent = mins + " min";
+  document.getElementById("difficulty").innerHTML = `
+    <span class="route-difficulty difficulty-${route.difficulty}">
+      ${route.difficulty}
+    </span>
+  `;
+  document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
     }
 
     //ATZĪMĒ MARŠRUTU KĀ PABEIGTU - Lietotājs nospiedz "Pabeigts" pogu
@@ -431,3 +467,13 @@ var redIcon = L.icon({
     shadowAnchor: [4, 62],  // the same for the shadow
     popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
 });
+
+const geojsonExample = {
+  "type": "LineString",
+  "coordinates": [
+    [24.23881, 56.82876],
+    [24.23900, 56.82900],
+    [24.23980, 56.82650],
+    [24.23881, 56.82876]
+  ]
+};

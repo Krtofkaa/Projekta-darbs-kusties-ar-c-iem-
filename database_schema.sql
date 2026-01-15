@@ -12,16 +12,18 @@ CREATE TABLE IF NOT EXISTS routes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     description TEXT,
-    distance_km REAL NOT NULL,
-    difficulty TEXT NOT NULL, -- viegla, vidēja, grūta
-    mode TEXT NOT NULL, -- walk, bike, skate, run, wheelchair
-    start_lat REAL NOT NULL,
-    start_lon REAL NOT NULL,
-    end_lat REAL NOT NULL,
-    end_lon REAL NOT NULL,
-    poi_lat REAL NOT NULL,
-    poi_lon REAL NOT NULL,
-    color TEXT NOT NULL
+    distance_km REAL,
+    difficulty TEXT,
+    mode TEXT,
+    start_lat REAL,
+    start_lon REAL,
+    end_lat REAL,
+    end_lon REAL,
+    poi_lat REAL,
+    poi_lon REAL,
+    is_loop INTEGER DEFAULT 0,
+    color TEXT,
+    geojson TEXT
 );
 
 CREATE TABLE IF NOT EXISTS user_completed_routes (

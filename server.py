@@ -37,7 +37,7 @@ def insert_default_routes(conn):
     routes = [
         # KĀJĀM maršruti
         {
-            'name': 'Ķekavas parka aplis',
+           'name': 'Ķekavas parka aplis',
             'description': 'Īss un viegls maršruts pa Ķekavas parku ar skaistām takām gar upīti.',
             'distance_km': 2.4,
             'difficulty': 'viegla',
@@ -65,8 +65,8 @@ def insert_default_routes(conn):
             'color': '#4ECDC4'
         },
         {
-            'name': 'Meža galerija',
-            'description': 'Unikāla 1.5 km mākslas taka mežā ar 34 gleznām. Piemērota ģimenēm.',
+           'name': 'Meža galerija',
+            'description': 'Aplis mežā ar mākslas objektiem.',
             'distance_km': 1.5,
             'difficulty': 'viegla',
             'mode': 'walk',
@@ -74,6 +74,8 @@ def insert_default_routes(conn):
             'start_lon': 24.3975,
             'end_lat': 56.7478,
             'end_lon': 24.3975,
+            'poi_lat': 56.7490,
+            'poi_lon': 24.3990,
             'color': '#95E1D3'
         },
         {
@@ -159,7 +161,7 @@ def insert_default_routes(conn):
             'start_lat': 56.7445,
             'start_lon': 24.4008,
             'end_lat': 56.7445,
-            'end_lon': 24.4008,
+            'end_lon': 56.7445,
             'color': '#4C9F70'
         },
         {
@@ -188,7 +190,7 @@ def insert_default_routes(conn):
         },
         {
             'name': 'Baldones kalnu loks',
-            'description': 'Izaicinošs kalnu velosipēdu maršruts pa Baldones morenajiem kalniem.',
+            'description': 'Kalnains velo aplis.',
             'distance_km': 25.0,
             'difficulty': 'vidēja',
             'mode': 'bike',
@@ -196,6 +198,8 @@ def insert_default_routes(conn):
             'start_lon': 24.4008,
             'end_lat': 56.7445,
             'end_lon': 24.4008,
+            'poi_lat': 56.7500,
+            'poi_lon': 24.4100,
             'color': '#FFEAA7'
         },
         {
@@ -288,15 +292,17 @@ def insert_default_routes(conn):
         
         # RATIŅKRĒSLI maršruti
         {
-            'name': 'Ķekavas parks - pieejamais aplis',
-            'description': 'Īss asfalta aplis pa parka līdzenajām takām. Pieejams ratiņkrēsliem.',
+             'name': 'Ķekavas parks  pieejamais aplis',
+            'description': 'Pieejams ratiņkrēsliem.',
             'distance_km': 1.2,
             'difficulty': 'viegla',
-            'mode': '',
+            'mode': 'wheelchair',
             'start_lat': 56.82876,
             'start_lon': 24.23881,
             'end_lat': 56.82876,
             'end_lon': 24.23881,
+            'poi_lat': 56.8275,
+            'poi_lon': 24.2400,
             'color': '#5F27CD'
         },
         {
@@ -338,13 +344,14 @@ def insert_default_routes(conn):
     ]
     
     for route in routes:
+        geojson = route.get('geojson', None)
         conn.execute('''
             INSERT INTO routes (name, description, distance_km, difficulty, mode, 
-                              start_lat, start_lon, end_lat, end_lon, color)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                              start_lat, start_lon, end_lat, end_lon, color, geojson)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (route['name'], route['description'], route['distance_km'], 
               route['difficulty'], route['mode'], route['start_lat'], 
-              route['start_lon'], route['end_lat'], route['end_lon'], route['color']))
+              route['start_lon'], route['end_lat'], route['end_lon'], route['color'], geojson))
 
 def hash_password(password):
     """Hashē paroli"""
