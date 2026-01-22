@@ -39,10 +39,10 @@
     
     // MARŠRUTĒŠANAS PROFILI - OpenRouteService API kodiem atbilstoši profili
     const PROFILES = { 
-      walk: "foot-walking",      // Kājām: gājēja profils
-      bike: "cycling-regular",   // Ritenis: parastā velosipēda profils
+      walk: "foot-hiking",       // Kājām: pārgājiena profils (seko takām un ceļiem)
+      bike: "cycling-road",      // Ritenis: ceļu profils (seko ceļiem, nevis caur terēniem)
       run: "foot-running",       // Skriešana: skrējēja profils
-      wheelchair: "wheelchair"   // Ratiņkrēsls: pieejamības profils
+      wheelchair: "wheelchair"   // Ratiņkrēsls: pieejamības profils (parasti apkārt ielas)
     };
 
     // APRAKSTI - Vienkāršie teksti, kas rāda dažādus maršrutus
@@ -274,6 +274,7 @@
     // ZĪMĒ MARŠRUTU - Uz kartes rāda maršruta līniju, marķierus un informāciju
     async function drawRoute(route) {
   routeLayer.clearLayers();
+  console.log('Zīmē maršrutu:', route.name, 'Veids:', activeMode);
 
   // Ja ir geojson, zīmē no tā!
   if (route.geojson) {
@@ -321,8 +322,15 @@
       // Ja aplis, pievieno POI kā starppunktu
       url = `https://api.openrouteservice.org/v2/directions/${profile}?api_key=${API_KEY}&start=${start[1]},${start[0]}&end=${end[1]},${end[0]}&via=${poi[1]},${poi[0]}`;
     }
+    console.log('ORS API izsaukums:', profile, 'URL:', url);
     const res = await fetch(url);
     const data = await res.json();
+    console.log('ORS atbilde:', data);
+
+    if (data.error) {
+      console.error('OpenRouteService kļūda:', data.error);
+      throw new Error(data.error);
+    }
 
     if (data.features && data.features.length > 0 && data.features[0].geometry.coordinates.length > 1) {
       const coords = data.features[0].geometry.coordinates.map(c => [c[1], c[0]]);
@@ -359,9 +367,12 @@
       `;
       document.getElementById("styleDesc").textContent = MODE_DESCRIPTIONS[activeMode];
       return;
+    } else {
+      console.warn('OpenRouteService atgriezis tukšu atbildi:', data);
+      throw new Error('Nav derīgas maršruta atbildes');
     }
   } catch (error) {
-    // ...existing error handling...
+    console.error('Kļūda izsaucot OpenRouteService API:', error);
   }
 
   // Ja API nedarbojas vai nav līnijas, zīmē apli ar POI vai mākslīgu apli
@@ -370,11 +381,16 @@
     linePoints.push(poi);
     linePoints.push(end);
   } else if (isLoop) {
-    // Izveido mākslīgu apli ar nelielu nobīdi
-    const offset = 0.001;
-    linePoints.push([start[0] + offset, start[1]]);
-    linePoints.push([start[0], start[1] + offset]);
-    linePoints.push(start); // atpakaļ uz sākumu
+    // Izveido reālistisku apļa formu ar daudziem punktiem
+    const radius = 0.008; // Izliekuma rādiuss koordinātu grādos
+    const numPoints = 64; // Skaits punktu gar apļa perimetru
+    for (let i = 0; i <= numPoints; i++) {
+      const angle = (i / numPoints) * 2 * Math.PI;
+      // Geogrāfiskajā koordinātu sistēmā Y ass ir garāka par X asi
+      const offsetLat = radius * Math.sin(angle);
+      const offsetLon = radius * Math.cos(angle) * Math.cos(start[0] * Math.PI / 180);
+      linePoints.push([start[0] + offsetLat, start[1] + offsetLon]);
+    }
   } else {
     linePoints.push(end);
   }
