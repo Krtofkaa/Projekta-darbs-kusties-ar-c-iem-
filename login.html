@@ -12,7 +12,7 @@
     <div class="auth-card">
       <div class="auth-header">
         <div class="auth-logo"><img src="Calis.png" id="profilePic"></div>
-        <h1>Ielogoties</h1>
+        <h1>Ierakstīties</h1>
         <p>Turpini savu taku ceļojumu!</p>
       </div>
 
@@ -44,7 +44,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
-          Ielogoties
+          Ierakstīties
         </button>
       </form>
 
@@ -73,7 +73,7 @@
       
       // Atspējo pogu
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Ielogojas...';
+      submitBtn.textContent = 'Ierakstīties...';
 
       try {
         // Pagaidām, ja Script.js vēl nav noteicis API_BASE, pagaidām mazliet
@@ -102,17 +102,17 @@
           window.location.href = 'index.html';
         } else {
           // Kļūda
-          errorDiv.textContent = data.error || 'Ielogošanās neizdevās. Lūdzu, mēģini vēlreiz.';
+          errorDiv.textContent = data.error || 'Ierakstīšanās neizdevās. Lūdzu, mēģini vēlreiz.';
           errorDiv.style.display = 'block';
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Ielogoties';
+          submitBtn.textContent = 'Ierakstīties';
         }
       } catch (error) {
         console.error('Kļūda:', error);
         errorDiv.textContent = 'Radās tehniska kļūda. Lūdzu, mēģini vēlreiz.';
         errorDiv.style.display = 'block';
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Ielogoties';
+        submitBtn.textContent = 'Ierakstīties';
       }
     }
   </script>
