@@ -65,56 +65,6 @@ def insert_default_routes(conn):
             'color': '#4ECDC4'
         },
         {
-           'name': 'Meža galerija',
-            'description': 'Aplis mežā ar mākslas objektiem.',
-            'distance_km': 1.5,
-            'difficulty': 'viegla',
-            'mode': 'walk',
-            'start_lat': 56.7478,
-            'start_lon': 24.3975,
-            'end_lat': 56.7478,
-            'end_lon': 24.3975,
-            'poi_lat': 56.7490,
-            'poi_lon': 24.3990,
-            'color': '#95E1D3'
-        },
-        {
-            'name': 'Daugmales pilskalns',
-            'description': 'Vēsturiska pastaigu taka pie 10.-12. gs. pilskalna ar skaistu skatu uz Daugavu.',
-            'distance_km': 3.0,
-            'difficulty': 'vidēja',
-            'mode': 'walk',
-            'start_lat': 56.88857,
-            'start_lon': 24.40652,
-            'end_lat': 56.88857,
-            'end_lon': 24.40652,
-            'color': '#F38181'
-        },
-        {
-            'name': 'Medema purva taka',
-            'description': 'Dabas taka ar spoguļu soliņiem un 230m koka laipām cauri purvam.',
-            'distance_km': 4.5,
-            'difficulty': 'vidēja',
-            'mode': 'walk',
-            'start_lat': 56.875,
-            'start_lon': 24.125,
-            'end_lat': 56.875,
-            'end_lon': 24.125,
-            'color': '#AA96DA'
-        },
-        {
-            'name': 'Baldones Mazais loks',
-            'description': 'Marķēta taka ar 9 audio gida punktiem. Iet cauri galvenajiem Baldones objektiem.',
-            'distance_km': 8.0,
-            'difficulty': 'vidēja',
-            'mode': 'walk',
-            'start_lat': 56.7445,
-            'start_lon': 24.4008,
-            'end_lat': 56.7445,
-            'end_lon': 24.4008,
-            'color': '#FCBAD3'
-        },
-        {
             'name': 'Riekstukalna taka',
             'description': 'Taka līdz 19.2m skatu tornim un Baldones observatorijai. Skaisti skati!',
             'distance_km': 10.0,
@@ -138,32 +88,8 @@ def insert_default_routes(conn):
             'end_lon': 24.23881,
             'color': '#A8D8EA'
         },
-        {
-            'name': 'Baldones Lielais loks',
-            'description': 'Pilns 20 km aplis ar 16 audio punktiem cauri mežiem un purviem. Izaicinājums!',
-            'distance_km': 20.0,
-            'difficulty': 'grūta',
-            'mode': 'walk',
-            'start_lat': 56.7445,
-            'start_lon': 24.4008,
-            'end_lat': 56.7445,
-            'end_lon': 24.4008,
-            'color': '#AA96DA'
-        },
         
         # RITENIS maršruti
-        {
-            'name': 'Baldones veloceļš',
-            'description': 'Līdzens grants ceļš cauri Baldones takām. Piemērots ģimenēm.',
-            'distance_km': 8.0,
-            'difficulty': 'viegla',
-            'mode': 'bike',
-            'start_lat': 56.7445,
-            'start_lon': 24.4008,
-            'end_lat': 56.7445,
-            'end_lon': 56.7445,
-            'color': '#4C9F70'
-        },
         {
             'name': 'Baložu-Ķekava veloceļš',
             'description': 'Asfaltēts un grants ceļš cauri abām pilsētām ar labu infrastruktūru.',
@@ -188,59 +114,8 @@ def insert_default_routes(conn):
             'end_lon': 24.350,
             'color': '#96CEB4'
         },
-        {
-            'name': 'Baldones kalnu loks',
-            'description': 'Kalnains velo aplis.',
-            'distance_km': 25.0,
-            'difficulty': 'vidēja',
-            'mode': 'bike',
-            'start_lat': 56.7445,
-            'start_lon': 24.4008,
-            'end_lat': 56.7445,
-            'end_lon': 24.4008,
-            'poi_lat': 56.7500,
-            'poi_lon': 24.4100,
-            'color': '#FFEAA7'
-        },
-        {
-            'name': 'Ķekavas velomaratons',
-            'description': '45 km: asfalts + grants. Ejot cauri Ķekavas, Baložu un Baldones novadiem.',
-            'distance_km': 45.0,
-            'difficulty': 'grūta',
-            'mode': 'bike',
-            'start_lat': 56.82876,
-            'start_lon': 24.23881,
-            'end_lat': 56.82876,
-            'end_lon': 24.23881,
-            'color': '#DFE6E9'
-        },
-        {
-            'name': 'Lielais Ķekavas aplis',
-            'description': 'Pilns 93.8 km maršruts ap visu Ķekavas novadu. Tikai pieredzējušiem!',
-            'distance_km': 93.8,
-            'difficulty': 'grūta',
-            'mode': 'bike',
-            'start_lat': 56.82876,
-            'start_lon': 24.23881,
-            'end_lat': 56.82876,
-            'end_lon': 24.23881,
-            'color': '#74B9FF'
-        },
-        
         
         # SKRIEŠANA maršruti
-        {
-            'name': 'Ķekavas parka 5K',
-            'description': 'Ātra 5 km skriešanas taka pa parka takām un blakus esošajām ielām.',
-            'distance_km': 5.0,
-            'difficulty': 'viegla',
-            'mode': 'run',
-            'start_lat': 56.82876,
-            'start_lon': 24.23881,
-            'end_lat': 56.82876,
-            'end_lon': 24.23881,
-            'color': '#F8B500'
-        },
         {
             'name': 'Baložu ezera kross',
             'description': 'Skriešanas taka ap Titurgas ezeru un pa blakus mežiem. Labs treniņš!',
@@ -254,18 +129,6 @@ def insert_default_routes(conn):
             'color': '#20BF55'
         },
         {
-            'name': 'Baldones puskalnains 10K',
-            'description': 'Skriešanas maršruts cauri Baldones kalnainajam reljefam. Izaicinošs!',
-            'distance_km': 10.0,
-            'difficulty': 'vidēja',
-            'mode': 'run',
-            'start_lat': 56.7445,
-            'start_lon': 24.4008,
-            'end_lat': 56.7445,
-            'end_lon': 24.4008,
-            'color': '#01A3A4'
-        },
-        {
             'name': 'Meža takasskriešana',
             'description': 'Tehniska skriešana pa mežiem un dabīgām takām. Pieredzējušiem!',
             'distance_km': 12.0,
@@ -277,34 +140,8 @@ def insert_default_routes(conn):
             'end_lon': 24.4041,
             'color': '#2C3A47'
         },
-        {
-            'name': 'Ķekavas pus-maratons',
-            'description': '21 km izturības skrējiens cauri visiem novada objektiem.',
-            'distance_km': 21.1,
-            'difficulty': 'grūta',
-            'mode': 'run',
-            'start_lat': 56.82876,
-            'start_lon': 24.23881,
-            'end_lat': 56.82876,
-            'end_lon': 24.23881,
-            'color': '#B33771'
-        },
         
         # RATIŅKRĒSLI maršruti
-        {
-             'name': 'Ķekavas parks  pieejamais aplis',
-            'description': 'Pieejams ratiņkrēsliem.',
-            'distance_km': 1.2,
-            'difficulty': 'viegla',
-            'mode': 'wheelchair',
-            'start_lat': 56.82876,
-            'start_lon': 24.23881,
-            'end_lat': 56.82876,
-            'end_lon': 24.23881,
-            'poi_lat': 56.8275,
-            'poi_lon': 24.2400,
-            'color': '#5F27CD'
-        },
         {
             'name': 'Titurgas ezera pludmale',
             'description': 'Bruģēta piekļuve līdz ezera pludmalei ar labām ērtībām.',
@@ -328,18 +165,6 @@ def insert_default_routes(conn):
             'end_lat': 56.7421,
             'end_lon': 24.3937,
             'color': '#10AC84'
-        },
-        {
-            'name': 'Baložu pilsētas taka',
-            'description': 'Asfaltēta taka cauri Baložu centram ar veikaliem un pakalpojumiem.',
-            'distance_km': 3.0,
-            'difficulty': 'vidēja',
-            'mode': 'wheelchair',
-            'start_lat': 56.872932,
-            'start_lon': 24.132822,
-            'end_lat': 56.872932,
-            'end_lon': 24.132822,
-            'color': '#EE5A6F'
         }
     ]
     
