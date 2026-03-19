@@ -37,7 +37,7 @@ def insert_default_routes(conn):
     routes = [
         # KĀJĀM maršruti
         {
-           'name': 'Ķekavas parks',
+           'name': 'Ķekavas parka aplis',
             'description': 'Īss un viegls maršruts pa Ķekavas parku ar skaistām takām gar upīti.',
             'distance_km': 2.4,
             'difficulty': 'viegla',
@@ -51,7 +51,7 @@ def insert_default_routes(conn):
             'color': '#FF6B35'
         },
         {
-            'name': 'Titurgas ezers',
+            'name': 'Titurgas ezera aplis',
             'description': 'Mierīga pastaigu taka ap Titurgas ezeru Baložos ar divām pludmalēm.',
             'distance_km': 1.5,
             'difficulty': 'viegla',
