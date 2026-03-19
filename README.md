@@ -1,32 +1,3 @@
-# Staigā ar cāļiem - Ķekavas Taku Lietojumprogramma
-
-Interaktīva tīmekļa lietojumprogramma Ķekavas novada pastaigu taku apskatei un progresu sekošanai.
-
-## Funkcionalitāte
-
-### 🗺️ Galvenās iespējas
-
-- **5 aktivitāšu veidi:** Kājām, Ritenis, Skrituļslidas, Skriešana, Ratiņkrēsls
-- **30+ reāli maršruti** Ķekavas novadā ar precīzām GPS koordinātām
-- **Interaktīva karte** ar OpenStreetMap un Leaflet
-- **Grūtības pakāpes:** Viegla, Vidēja, Grūta
-- **Maršrutu zīmēšana** izmantojot OpenRouteService API
-
-### 👤 Lietotāju sistēma
-
-- Reģistrācija un ielogošanās
-- Progresu sekošana (kopējais attālums, pabeigto maršrutu skaits)
-- Maršrutu atzīmēšana kā pabeigtiem
-- Piezīmju pievienošana katram maršrutam
-- SQLite datubāze visu datu glabāšanai
-
-## Instalācija
-
-### Prasības
-
-- Python 3.8+
-- pip (Python pakotņu pārvaldnieks)
-
 ### Soļi
 
 1. **Instalē nepieciešamās Python bibliotēkas:**
@@ -127,14 +98,6 @@ Serveris automātiski ievieto 30+ maršrutus Ķekavas novadā:
 - `GET /api/routes?mode=walk` - Iegūst visus maršrutus pēc veida
 - `POST /api/routes/<id>/complete` - Atzīmē maršrutu kā pabeigtu
 
-### OpenRouteService API
-
-Frontend zīmē maršrutus izmantojot OpenRouteService. Projektā `index.html` ir mainīgais
-`API_KEY` kurā jāievieto tava OpenRouteService atslēga (lokālai attīstībai). Piemērs:
-
-```js
-const API_KEY = "your_openrouteservice_api_key_here";
-```
 
 Pēc atslēgas ievietošanas atver `index.html` pārlūkā vai startē Live Server.
 
